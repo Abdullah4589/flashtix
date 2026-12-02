@@ -1,0 +1,33 @@
+{
+  "name": "flashtix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "start:local": "tsx --env-file-if-exists=.env scripts/localServer.ts",
+    "bench:flash-sale": "tsx --env-file-if-exists=.env scripts/runBenchmark.ts",
+    "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "bullmq": "^6.7.10",
+    "fastify": "^5.2.0",
+    "ioredis": "^5.4.2",
+    "pg": "^8.13.1",
+    "stripe": "^23.2.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.2.17",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "ioredis-mock": "^8.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^3.1.1"
+  }
+}

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>FlashTix — High-Concurrency Concert &amp; Arena Ticketing</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation & Live Session Bar -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <a href="#explore" class="brand-logo" aria-label="FlashTix Home">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">FlashTix</span>
+              <span class="brand-tag">Zero-Oversell Ticketing</span>
+            </span>
+          </a>
+
+          <div id="health-badge" class="status-pill" title="Live Postgres &amp; Redis backend status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-text">Checking system&hellip;</span>
+          </div>
+        </div>
+
+        <nav class="primary-nav" role="tablist" aria-label="Main navigation">
+          <button
+            id="tab-explore"
+            class="nav-tab active"
+            type="button"
+            role="tab"
+            data-view="explore"
+            aria-selected="true"
+            aria-controls="view-explore"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Explore Events</span>
+          </button>
+
+          <button
+            id="tab-tickets"
+            class="nav-tab"
+            type="button"
+            role="tab"
+            data-view="tickets"
+            aria-selected="false"
+            aria-controls="view-tickets"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+              <path d="M13 5v2"></path>
+              <path d="M13 17v2"></path>
+              <path d="M13 11v2"></path>
+            </svg>
+            <span>My Tickets</span>
+            <span id="tickets-count-badge" class="count-badge">0</span>
+          </button>
+
+          <button
+            id="tab-rush"
+            class="nav-tab"
+            type="button"
+            role="tab"
+            data-view="rush"
+            aria-selected="false"
+            aria-controls="view-rush"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+            </svg>
+            <span>Rush Lab</span>
+          </button>
+
+          <button
+            id="tab-organizer"
+            class="nav-tab"
+            type="button"
+            role="tab"
+            data-view="organizer"
+            aria-selected="false"
+            aria-controls="view-organizer"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+            </svg>
+            <span>Organizer</span>
+          </button>
+        </nav>
+
+        <div class="session-controls">
+          <div class="session-chip" title="Active demo buyer session UUID">
+            <span class="session-label">Buyer</span>
+            <code id="session-user-badge">initializing&hellip;</code>
+          </div>
+          <button id="btn-new-session" class="btn btn-ghost btn-sm" type="button">
+            Switch Demo Buyer
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification Region -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- VIEW 1: EXPLORE EVENTS & SEATMAP -->
+      <section
+        id="view-explore"
+        class="view-panel active-view"
+        role="tabpanel"
+        aria-labelledby="tab-explore"
+      >
+        <!-- Event Selector Strip -->
+        <div class="section-block">
+          <div class="section-header">
+            <div>
+              <h1 class="page-title">Live Arena Events</h1>
+              <p class="page-subtitle">Select an event to inspect real-time seat inventory and place atomic 10-minute holds.</p>
+            </div>
+            <button id="btn-refresh-events" class="btn btn-secondary btn-sm" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Refresh Events</span>
+            </button>
+          </div>
+
+          <div id="events-grid" class="events-grid">
+            <div class="empty-state">Loading live events&hellip;</div>
+          </div>
+        </div>
+
+        <!-- Arena Seatmap + Hold Cart Layout -->
+        <div class="explore-workspace">
+          <!-- Left / Main Arena Column -->
+          <div class="arena-column">
+            <div class="surface-card event-spotlight">
+              <div class="spotlight-top">
+                <div id="selected-event-header" class="selected-event-header">
+                  <h2>Select an Event</h2>
+                  <p class="muted">Choose a show above to load its interactive seat map.</p>
+                </div>
+
+                <div class="stats-row" aria-label="Seat inventory summary">
+                  <div class="stat-pill stat-pill-available">
+                    <span class="stat-label">Available</span>
+                    <strong id="stat-available" class="stat-value">0</strong>
+                  </div>
+                  <div class="stat-pill stat-pill-reserved">
+                    <span class="stat-label">Reserved</span>
+                    <strong id="stat-reserved" class="stat-value">0</strong>
+                  </div>
+                  <div class="stat-pill stat-pill-booked">
+                    <span class="stat-label">Booked</span>
+                    <strong id="stat-booked" class="stat-value">0</strong>
+                  </div>
+                  <div class="stat-pill stat-pill-total">
+                    <span class="stat-label">Total</span>
+                    <strong id="stat-total" class="stat-value">0</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section Tabs & Quick Actions Toolbar -->
+              <div class="seatmap-toolbar">
+                <div id="section-tabs" class="section-tabs" role="group" aria-label="Venue sections"></div>
+
+                <div class="toolbar-actions">
+                  <label class="sr-only" for="seat-filter-status">Filter seats by status</label>
+                  <select id="seat-filter-status" class="form-select form-select-sm">
+                    <option value="all">All Seats</option>
+                    <option value="available">Available Only</option>
+                  </select>
+                  <button id="btn-best-available" class="btn btn-primary btn-sm" type="button">
+                    Quick-Hold Best Available
+                  </button>
+                </div>
+              </div>
+
+              <!-- Curved Stage Banner -->
+              <div class="stage-wrapper" aria-hidden="true">
+                <div class="stage-banner">
+                  <span class="stage-label">MAIN STAGE / PERFORMANCE ARENA</span>
+                </div>
+              </div>
+
+              <!-- Seat Status Legend -->
+              <div class="seat-legend" aria-label="Seat status legend">
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-available" aria-hidden="true"></span>
+                  <span>Available</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-mine" aria-hidden="true"></span>
+                  <span>Held by You</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-reserved" aria-hidden="true"></span>
+                  <span>Held by Others</span>
+                </span>
+                <span class="legend-item">
+                  <span class="legend-swatch swatch-booked" aria-hidden="true"></span>
+                  <span>Booked</span>
+                </span>
+              </div>
+
+              <!-- Interactive Seat Grid -->
+              <div id="seatmap-container" class="seatmap-container">
+                <div class="empty-state">Select a section to view seats.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Active Hold Cart -->
+          <aside id="hold-cart-panel" class="surface-card hold-cart-panel" aria-label="Active seat holds">
+            <div class="cart-header">
+              <div>
+                <h2 class="panel-title">Your Seat Holds</h2>
+                <p class="panel-subtitle">Redis-locked holds expire automatically when the timer reaches 00:00.</p>
+              </div>
+            </div>
+
+            <div id="active-holds-list" class="active-holds-list">
+              <div class="empty-state">Click any green seat to place an atomic hold.</div>
+            </div>
+
+            <div class="cart-footer">
+              <div class="cart-subtotal-row">
+                <span class="subtotal-label">Estimated Total</span>
+                <strong id="cart-subtotal" class="subtotal-amount">$0.00</strong>
+              </div>
+              <button id="btn-confirm-all" class="btn btn-accent btn-block" type="button" disabled>
+                Confirm &amp; Issue All Tickets
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MY TICKETS & RESERVATION HISTORY -->
+      <section
+        id="view-tickets"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-tickets"
+        hidden
+      >
+        <div class="section-header">
+          <div>
+            <h1 class="page-title">My Tickets &amp; Passes</h1>
+            <p class="page-subtitle">Confirmed digital passes with HMAC-signed QR payloads ready for gate verification.</p>
+          </div>
+          <button id="btn-refresh-tickets" class="btn btn-secondary btn-sm" type="button">
+            Refresh Wallet
+          </button>
+        </div>
+
+        <div class="tickets-section">
+          <h2 class="subsection-title">Confirmed Digital Passes</h2>
+          <div id="confirmed-tickets-grid" class="confirmed-tickets-grid">
+            <div class="empty-state">No confirmed tickets yet. Reserve and confirm a seat in Explore Events.</div>
+          </div>
+        </div>
+
+        <div class="tickets-section">
+          <h2 class="subsection-title">Past &amp; Expired Reservations</h2>
+          <div id="past-reservations-list" class="past-reservations-list">
+            <div class="empty-state">No past or expired reservations for this buyer session.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CONCURRENCY RUSH LAB -->
+      <section
+        id="view-rush"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-rush"
+        hidden
+      >
+        <div class="section-header">
+          <div>
+            <h1 class="page-title">Concurrency Rush Lab</h1>
+            <p class="page-subtitle">Simulate a thundering herd of simultaneous buyers racing for the exact same seat to verify zero-oversell locking.</p>
+          </div>
+        </div>
+
+        <div class="rush-layout">
+          <div class="surface-card rush-config-card">
+            <h2 class="panel-title">Simulation Parameters</h2>
+            <p class="panel-subtitle">Fires concurrent atomic reservation attempts using Redis distributed locks + PostgreSQL optimistic concurrency.</p>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label" for="rush-event-select">Target Event</label>
+                <select id="rush-event-select" class="form-select"></select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="rush-seat-select">Target Seat</label>
+                <select id="rush-seat-select" class="form-select">
+                  <option value="">Auto-pick next available seat</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="rush-contenders-input">Concurrent Buyers (10–100)</label>
+                <input
+                  id="rush-contenders-input"
+                  class="form-input"
+                  type="number"
+                  min="10"
+                  max="100"
+                  value="50"
+                >
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button id="btn-run-rush" class="btn btn-primary btn-lg" type="button">
+                Launch Concurrent Rush Test
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card rush-results-card">
+            <h2 class="panel-title">Race Telemetry</h2>
+            <div id="rush-results-panel" class="rush-results-panel">
+              <div class="empty-state">Configure parameters and launch a rush simulation to inspect lock contention metrics.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ORGANIZER CONSOLE -->
+      <section
+        id="view-organizer"
+        class="view-panel"
+        role="tabpanel"
+        aria-labelledby="tab-organizer"
+        hidden
+      >
+        <div class="section-header">
+          <div>
+            <h1 class="page-title">Organizer Console</h1>
+            <p class="page-subtitle">Provision new arena events, verify cryptographic QR passes at the gate, and sweep expired holds.</p>
+          </div>
+        </div>
+
+        <div class="organizer-grid">
+          <!-- Create Event Form -->
+          <div class="surface-card">
+            <h2 class="panel-title">Create New Event</h2>
+            <p class="panel-subtitle">Generates an event and batch-inserts all section seats inside a single database transaction.</p>
+
+            <form id="create-event-form" class="stacked-form">
+              <div class="form-field">
+                <label class="form-label" for="event-title-input">Event Title</label>
+                <input
+                  id="event-title-input"
+                  class="form-input"
+                  type="text"
+                  placeholder="e.g. Neon Horizon World Tour 2027"
+                  required
+                  minlength="3"
+                  maxlength="200"
+                >
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="event-venue-input">Venue Name</label>
+                <input
+                  id="event-venue-input"
+                  class="form-input"
+                  type="text"
+                  placeholder="e.g. Starlight Dome Arena"
+                  required
+                  minlength="2"
+                  maxlength="200"
+                >
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label class="form-label" for="event-date-input">Event Date &amp; Time</label>
+                  <input
+                    id="event-date-input"
+                    class="form-input"
+                    type="datetime-local"
+                    required
+                  >
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="event-preset-select">Venue Layout Preset</label>
+                  <select id="event-preset-select" class="form-select">
+                    <option value="club">Club (VIP + MAIN &middot; 165 seats)</option>
+                    <option value="theater" selected>Theater (VIP + ORCH + BALC &middot; 530 seats)</option>
+                    <option value="arena">Arena (FLOOR + LOWER + UPPER &middot; 870 seats)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button id="btn-create-event" class="btn btn-primary" type="submit">
+                  Create Event &amp; Generate Seats
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Gate Scanner & Maintenance Stack -->
+          <div class="organizer-side-stack">
+            <!-- Gate Scanner -->
+            <div class="surface-card">
+              <h2 class="panel-title">Gate QR Scanner</h2>
+              <p class="panel-subtitle">Paste a ticket's HMAC-signed payload to validate authenticity and booking status.</p>
+
+              <div class="stacked-form">
+                <div class="form-field">
+                  <label class="form-label" for="verify-payload-input">Signed QR Payload</label>
+                  <textarea
+                    id="verify-payload-input"
+                    class="form-textarea"
+                    rows="3"
+                    placeholder="Paste flashtix:v1:... QR payload here"
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button id="btn-verify-ticket" class="btn btn-accent" type="button">
+                    Verify Ticket at Gate
+                  </button>
+                </div>
+
+                <div id="verify-result-box" class="verify-result-box">
+                  <div class="empty-state">Awaiting ticket payload for cryptographic verification.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Maintenance Sweep -->
+            <div class="surface-card">
+              <h2 class="panel-title">Hold Reaper &amp; Maintenance</h2>
+              <p class="panel-subtitle">Manually trigger the expired-hold sweeper to release timed-out seats back to available inventory.</p>
+
+              <div class="maintenance-row">
+                <button id="btn-sweep-expired" class="btn btn-secondary" type="button">
+                  Sweep Expired Holds Now
+                </button>
+                <p id="sweep-result-text" class="sweep-result-text">No manual sweep executed in this session.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>FlashTix Engine &middot; Atomic Redis Locks + PostgreSQL Optimistic Concurrency</span>
+        <span class="footer-meta">100% Local &amp; Offline-Ready UI</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
