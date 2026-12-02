@@ -152,3 +152,27 @@ Run the k6 flash-sale benchmark (requires [k6](https://k6.io/)):
 ```bash
 npm run bench:flash-sale
 ```
+
+---
+
+## Strengths, Weaknesses & Future Work
+
+### Strengths
+- **Zero-Oversell Guarantees:** Combines fast atomic Redis `SET ... NX EX` seat locks (`src/lib/redisLock.ts`) with Lua ownership-checked release and PostgreSQL optimistic-locking `UPDATE ... WHERE status = 'AVAILABLE'` transactions, ensuring no double-bookings even under heavy contention.
+- **Idempotent Request & Webhook Handling:** Uses client-supplied `Idempotency-Key` headers on `POST /api/reservations` and `COALESCE` / `PENDING`-guarded updates on Stripe `checkout.session.completed` webhooks so network retries never create duplicate holds or fulfillment jobs.
+- **Zero-Friction Local Execution:** Automatically falls back from live PostgreSQL + Redis to embedded `@electric-sql/pglite` + `ioredis-mock` (`createInMemoryTicketQueue()`), allowing the full UI, workers, and all 4 test suites to run without Docker or external services.
+- **Lean, Self-Contained Storefront:** The Vanilla ES2022 frontend (`public/`) requires no bundler or external CDN, works offline, renders deterministic SVG QR passes, and is served through an explicit allowlist in `src/app.ts` to avoid path traversal.
+
+### Weaknesses & Current Limitations
+- **Demo Session Identity (No Real Auth):** Buyer sessions currently rely on a client-generated UUID stored in `localStorage` (`flashtix_user_id`), and `POST /api/reservations/:reservationId/confirm` allows direct confirmation without a live Stripe Checkout redirect or JWT authentication.
+- **Single-Seat Reservations & Polling Updates:** Reservations are placed one seat at a time, and seatmap updates rely on user actions or periodic refreshes rather than real-time push updates across concurrent browsers.
+- **Simulated Fulfillment & Ephemeral Embedded Storage:** `ticketWorker.ts` logs simulated email delivery to stdout rather than sending real SMTP/API emails, and embedded mode (`PGlite`) stores data in memory, resetting on server restart.
+- **Single-Node Redis Lock & Visual QR Encoding:** `redisLock.ts` targets a single Redis instance (not Redlock across a cluster), and the frontend QR matrix is a deterministic visual hash of `qrPayload` rather than a full ISO/IEC 18004 scannable QR encoder.
+
+### What Can Be Done Next
+1. **Authentication & Role-Based Access Control:** Add JWT/session authentication (e.g., OAuth or email magic links) to protect user reservations, restrict `POST /api/events` and `/api/maintenance/sweep` to organizer roles, and bind gate verification to staff accounts.
+2. **Real-Time Seatmap Updates (WebSockets / SSE):** Broadcast seat status transitions (`AVAILABLE` ↔ `RESERVED` ↔ `BOOKED`) over Fastify WebSockets or Server-Sent Events so multiple buyers viewing the same section see holds appear and expire in real time.
+3. **End-to-End Stripe Checkout Session Flow:** Add a `POST /api/checkout` endpoint that creates real `stripe.checkout.sessions.create()` sessions with `metadata.reservationId`, redirecting buyers to Stripe Checkout and relying exclusively on signed webhooks for confirmation in production.
+4. **Multi-Seat Cart & Atomic Group Holds:** Support reserving multiple seats (e.g., adjacent seats) in a single atomic transaction with all-or-nothing lock rollback.
+5. **Production Email & Standards-Compliant QR Codes:** Integrate an email provider (Resend, SendGrid, or SES) inside `processTicketFulfillmentJob` and encode `flashtix://ticket/...` payloads as standard scannable QR codes.
+6. **Observability & CI/CD:** Add structured Prometheus metrics (lock contention rate, reservation latency, sweeper throughput), rate limiting (`@fastify/rate-limit`), and a GitHub Actions workflow running `npm run typecheck`, `npm run build`, and `npm test` on every PR.
